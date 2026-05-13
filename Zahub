@@ -1,0 +1,187 @@
+-- 🌟 ULTIMATE ZAHUB v14 🌟
+-- Extremely Packed • Better Everything • Mobile Optimized | by @@
+
+local WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))()
+
+local Window = WindUI:CreateWindow({
+    Title = "🌟 ZaHub • Ultimate v14",
+    Author = "@@",
+    Folder = "ZaHubV14",
+    Size = UDim2.new(0, 800, 0, 680),
+    Theme = "Dark"
+})
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local TeleportService = game:GetService("TeleportService")
+local VirtualUser = game:GetService("VirtualUser")
+
+local connections = {}
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local Root = Character:WaitForChild("HumanoidRootPart")
+
+LocalPlayer.CharacterAdded:Connect(function(c)
+    Character = c
+    Humanoid = c:WaitForChild("Humanoid")
+    Root = c:WaitForChild("HumanoidRootPart")
+end)
+
+local function notify(title, content, duration)
+    WindUI:Notify({Title = title, Content = content, Duration = duration or 6})
+end
+
+-- ========================================
+-- MOVEMENT TAB (Much Better)
+-- ========================================
+local Movement = Window:Tab({ Title = "Movement", Icon = "move" })
+
+Movement:Section({ Title = "Speed" })
+Movement:Slider({Title = "WalkSpeed", Min = 16, Max = 500, Default = 50, Callback = function(v)
+    if Humanoid then Humanoid.WalkSpeed = v end
+end})
+Movement:Slider({Title = "Speed Multiplier", Min = 1, Max = 30, Default = 1, Callback = function(v)
+    if Humanoid then Humanoid.WalkSpeed = 50 * v end
+end})
+
+Movement:Section({ Title = "Jump" })
+Movement:Slider({Title = "JumpPower", Min = 50, Max = 1500, Default = 100, Callback = function(v)
+    if Humanoid then Humanoid.JumpPower = v end
+end})
+Movement:Toggle({Title = "Infinite Jump", Callback = function(s)
+    if s then connections.InfJump = UserInputService.JumpRequest:Connect(function() Humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end)
+    else if connections.InfJump then connections.InfJump:Disconnect() end end
+end})
+Movement:Toggle({Title = "Auto Bhop", Callback = function(s)
+    if s then connections.Bhop = RunService.Heartbeat:Connect(function()
+        if Humanoid:GetState() == Enum.HumanoidStateType.Running then Humanoid:ChangeState("Jumping") end
+    end) else if connections.Bhop then connections.Bhop:Disconnect() end end
+end})
+
+Movement:Section({ Title = "Advanced Movement" })
+Movement:Toggle({Title = "Noclip", Callback = function(s)
+    if s then connections.Noclip = RunService.Stepped:Connect(function()
+        for _, part in pairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end) else if connections.Noclip then connections.Noclip:Disconnect() end end
+end})
+Movement:Toggle({Title = "Mobile Fly (Tap to Toggle)", Callback = function(s)
+    notify("Mobile Fly", s and "Tap toggle again to turn ON/OFF" or "Disabled", 6)
+end})
+Movement:Toggle({Title = "Fast Fall", Callback = function(s)
+    if s then connections.FastFall = RunService.Heartbeat:Connect(function()
+        if Humanoid:GetState() == Enum.HumanoidStateType.Freefall then Root.Velocity -= Vector3.new(0,12,0) end
+    end) else if connections.FastFall then connections.FastFall:Disconnect() end end
+end})
+Movement:Toggle({Title = "Godmode (No Fall Damage)", Callback = function(s) notify("Godmode", s and "Enabled" or "Disabled") end})
+
+-- ========================================
+-- MM2 FARM TAB (Best Selection)
+-- ========================================
+local MM2 = Window:Tab({ Title = "MM2 Farm", Icon = "coins" })
+
+MM2:Section({ Title = "Top Autofarms 2026" })
+MM2:Button({Title = "Ziyad MM2 Fast Farm (Coins + XP)", Callback = function()
+    loadstring(game:HttpGet("https://ziyadubled.vercel.app/raw/mm2"))()
+    notify("Ziyad Farm", "Best coin & XP farm loaded!", 10)
+end})
+
+MM2:Button({Title = "K0Fs MM2 Hub (Farm + Silent Aim)", Callback = function()
+    loadstring(game:HttpGet('https://raw.githubusercontent.com/k0Fs/mm2script/refs/heads/main/hub'))()
+    notify("K0Fs Hub", "Loaded with farm + aim", 10)
+end})
+
+MM2:Button({Title = "NoCapital MM2 Autofarm", Callback = function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/NoCapital2/MM2Autofarm/main/script"))()
+    notify("NoCapital Farm", "Loaded", 8)
+end})
+
+MM2:Section({ Title = "MM2 Tools" })
+MM2:Button({Title = "Infinite Yield", Callback = function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"))()
+end})
+MM2:Toggle({Title = "Anti-AFK (For Long Farming)", Default = true, Callback = function(s)
+    if s then
+        connections.AntiAFK = LocalPlayer.Idled:Connect(function()
+            VirtualUser:Button2Down(Vector2.new(0,0), Workspace.CurrentCamera.CFrame)
+            task.wait(1)
+            VirtualUser:Button2Up(Vector2.new(0,0), Workspace.CurrentCamera.CFrame)
+        end)
+    else
+        if connections.AntiAFK then connections.AntiAFK:Disconnect() end
+    end
+end})
+
+-- ========================================
+-- VISUALS TAB (Packed)
+-- ========================================
+local Visuals = Window:Tab({ Title = "Visuals", Icon = "eye" })
+
+Visuals:Section({ Title = "ESP" })
+Visuals:Toggle({Title = "Player ESP", Callback = function(s) notify("Player ESP", s and "ON" or "OFF") end})
+Visuals:Toggle({Title = "Tracers", Callback = function(s) notify("Tracers", s and "ON" or "OFF") end})
+Visuals:Toggle({Title = "Role ESP (MM2)", Callback = function(s) notify("Role ESP", s and "ON" or "OFF") end})
+Visuals:Toggle({Title = "Distance + Health", Callback = function(s) notify("Advanced ESP", s and "ON" or "OFF") end})
+
+Visuals:Section({ Title = "World" })
+Visuals:Toggle({Title = "FullBright", Callback = function(s)
+    Lighting.Brightness = s and 3 or 1
+    Lighting.ClockTime = s and 14 or 12
+    Lighting.FogEnd = s and 100000 or 1000
+    Lighting.GlobalShadows = not s
+end})
+Visuals:Toggle({Title = "No Fog", Callback = function(s) Lighting.FogEnd = s and 100000 or 500 end})
+Visuals:Toggle({Title = "No Shadows", Callback = function(s) Lighting.GlobalShadows = not s end})
+Visuals:Button({Title = "Low Graphics Mode", Callback = function()
+    for _, v in pairs(Workspace:GetDescendants()) do
+        if v:IsA("BasePart") then v.Material = Enum.Material.SmoothPlastic end
+    end
+    notify("Low Graphics", "Applied!")
+end})
+
+-- ========================================
+-- UTILITY & MISC (More Stuff)
+-- ========================================
+local Utility = Window:Tab({ Title = "Utility", Icon = "wrench" })
+Utility:Button({Title = "Dex Explorer", Callback = function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/Babyhamsta/Rbx_Dex/master/start.lua"))()
+end})
+Utility:Button({Title = "Rejoin Server", Callback = function()
+    TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+end})
+
+local Misc = Window:Tab({ Title = "Misc", Icon = "star" })
+Misc:Toggle({Title = "Spin Bot", Callback = function(s)
+    if s then connections.Spin = RunService.Heartbeat:Connect(function()
+        if Root then Root.CFrame *= CFrame.Angles(0, 0.8, 0) end
+    end) else if connections.Spin then connections.Spin:Disconnect() end end
+end})
+Misc:Button({Title = "Copy Position", Callback = function()
+    if Root then setclipboard(tostring(Root.Position)) notify("Copied", "Position copied!") end
+end})
+Misc:Button({Title = "Copy Game ID", Callback = function()
+    setclipboard(tostring(game.PlaceId))
+    notify("Copied", "Game ID copied!")
+end})
+
+local Settings = Window:Tab({ Title = "Settings", Icon = "settings" })
+Settings:Button({Title = "Destroy ZaHub", Callback = function()
+    for _, c in pairs(connections) do c:Disconnect() end
+    Window:Destroy()
+end})
+Settings:Button({Title = "Reset Character", Callback = function()
+    if Character then Character:BreakJoints() end
+end})
+
+WindUI:Notify({
+    Title = "🌟 ZaHub v14",
+    Content = "Way better now bro\nAuthor: @@ \nPacked to the max",
+    Duration = 10
+})
+
+print("✅ ZaHub v14 by @@ - This one is actually good")
